@@ -1,0 +1,26 @@
+name: bootstrap-files
+on:
+  push:
+    paths:
+      - '.github/workflows/bootstrap-files.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and import package
+        run: |
+          curl -fsSL -o /tmp/pkg.zip "https://tmpfiles.org/dl/1798575149.0d2ba69276d2c17b/wmASpITl0UUC/byulbyul-delivery-platform.zip"
+          unzip -q /tmp/pkg.zip -d /tmp/pkg
+          cp -a /tmp/pkg/byulbyul-delivery-platform/. .
+          rm -rf /tmp/pkg /tmp/pkg.zip
+      - name: Commit and remove bootstrap workflow
+        run: |
+          git rm -f .github/workflows/bootstrap-files.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import 별별딜리버리 배달대행 플랫폼 package"
+          git push
