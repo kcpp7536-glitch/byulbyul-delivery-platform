@@ -94,6 +94,10 @@
     busy: { label: '운행 중', desc: '진행 중인 콜을 완료하면 자동으로 배차 대기로 전환됩니다.' },
   };
 
+  function setMe(user) {
+    S.me = Object.assign({}, S.me || {}, user || {});
+    if (!S.me.today) S.me.today = { delivered: 0, gross: 0, commission: 0, insurance_deduction: 0, payout: 0 };
+  }
   function isApproved() { return !!(S.me && S.me.approval_status === 'approved'); }
   function isHourlyActive() { return !!(S.me && S.me.insurance_type === 'hourly' && S.me.hourly_insurance_active); }
   function hourlyFee() { return S.settings ? S.settings.hourly_insurance_fee_per_call : 1000; }
@@ -145,15 +149,17 @@
     el('riderStatusText').textContent = info.label;
     el('riderStatusDesc').textContent = info.desc;
     el('riderStatusOrb').className = 'status-orb is-' + st;
-    el('riderTodayDelivered').textContent = (S.me.today.delivered || 0) + '건';
-    el('riderTodayPayout').textContent = money(S.me.today.payout || 0);
+    const today = S.me.today || {};
+    el('riderTodayDelivered').textContent = (today.delivered || 0) + '건';
+    el('riderTodayPayout').textContent = money(today.payout || 0);
     el('riderFeeRate').textContent = S.me.fee_rate + '%';
-    el('earningTodayDelivered').textContent = (S.me.today.delivered || 0) + '건';
-    el('earningTodayPayout').textContent = money(S.me.today.payout || 0);
+    el('earningTodayDelivered').textContent = (today.delivered || 0) + '건';
+    el('earningTodayPayout').textContent = money(today.payout || 0);
     el('earningTodayBreakdown').innerHTML =
-      '<div>배달료 합계 <strong>' + money(S.me.today.gross || 0) + '</strong> · 수수료 <strong>' + money(S.me.today.commission || 0) +
-      '</strong> · 시간제보험료 차감 <strong>' + money(S.me.today.insurance_deduction || 0) + '</strong></div>' +
-      '<div>오늘 실수령액 <strong>' + money(S.me.today.payout || 0) + '</strong></div>';
+      '<div>배달료 합계 <strong>' + money(today.gross || 0) + '</strong> · 수수료 <strong>' + money(today.commission || 0) +
+      '</strong> · 시간제보험료 차감 <strong>' + money(today.insurance_deduction || 0) + '</strong></div>' +
+      '<div>오늘 실수령액 <strong>' + money(today.payout || 0) + '</strong></div>';
+    if (el('insPlate') && !el('insPlate').value) el('insPlate').value = S.me.vehicle_plate || '';
 
     const insBadge = el('riderInsuranceBadge');
     if (S.me.insurance_type === 'hourly') {
@@ -312,7 +318,7 @@
 
   async function loadMe() {
     const data = await App.api('GET', '/api/rider/me');
-    S.me = data.user;
+    S.me = Object.assign({}, data.user, { today: data.today || {} });
     S.settings = data.settings || S.settings;
     App.user = data.user;
     renderApprovalState();
@@ -365,7 +371,7 @@
     S.actionBusy = true;
     try {
       const data = await App.api('POST', '/api/rider/status', { status: target });
-      S.me = data.user;
+      setMe(data.user);
       App.user = data.user;
       renderStatus();
       const msg = target === 'available' ? '출근 완료 · 배차 대기 상태입니다.' : target === 'rest' ? '휴식 상태로 전환했습니다.' : '퇴근 처리했습니다.';
@@ -447,7 +453,7 @@
     btn.textContent = '처리 중…';
     try {
       const data = await App.api('POST', '/api/rider/insurance/hourly', body);
-      S.me = data.user;
+      setMe(data.user);
       S.settings = data.settings || S.settings;
       App.user = data.user;
       App.toast(data.message, 'ok');
@@ -475,7 +481,7 @@
     const target = !isHourlyActive();
     try {
       const data = await App.api('POST', '/api/rider/insurance/hourly/toggle', { active: target });
-      S.me = data.user;
+      setMe(data.user);
       S.settings = data.settings || S.settings;
       App.user = data.user;
       renderStatus();
@@ -670,7 +676,7 @@
       } catch (err) { App.toast(err.message, 'error'); }
     },
     onLeave: function () { stopPolling(); },
-    onUserUpdate: function (user) { S.me = user; renderStatus(); renderApprovalState(); },
+    onUserUpdate: function (user) { setMe(user); renderStatus(); renderApprovalState(); },
   };
 
   document.addEventListener('DOMContentLoaded', bind);

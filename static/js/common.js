@@ -321,8 +321,21 @@
   }
 
   function renderIntegrations(container) {
+    const snap = {};
+    container.querySelectorAll('.integ-card').forEach(function (card) {
+      snap[card.dataset.channel] = {
+        merchant: (card.querySelector('.integ-merchant') || {}).value,
+        enabled: (card.querySelector('.integ-enabled') || {}).checked,
+      };
+    });
     const items = container._integrations || [];
     container.innerHTML = items.map(function (m) { return integCardHtml(m, container._storeId); }).join('');
+    container.querySelectorAll('.integ-card').forEach(function (card) {
+      const s = snap[card.dataset.channel];
+      if (!s) return;
+      const mi = card.querySelector('.integ-merchant');
+      if (mi && s.merchant !== undefined && s.merchant !== null) mi.value = s.merchant;
+    });
   }
 
   App.mountIntegrations = function (container, integrations, storeId, basePath) {
@@ -476,7 +489,11 @@
 
     if (!document.getElementById('appView')) return; // portal / privacy pages
     App.api('GET', '/api/auth/me')
-      .then(function (data) { App.csrf = data.csrf; enterApp(data.user); })
+      .then(function (data) {
+        if (!data.user || data.user.role !== ROLE) { showLogin(); return; }
+        App.csrf = data.csrf;
+        enterApp(data.user);
+      })
       .catch(function () { showLogin(); });
   });
 })();

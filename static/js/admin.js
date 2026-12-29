@@ -443,7 +443,7 @@
     sel.innerHTML = options || '<option value="">배차 가능한 라이더가 없습니다</option>';
   }
 
-  function openAssign(orderId) {
+  async function openAssign(orderId) {
     const order = findOrder(orderId);
     if (!order) return;
     S.assignOrderId = orderId;
@@ -453,8 +453,11 @@
       '<div>픽업: ' + App.esc(order.pickup_address) + (order.pickup_detail ? ' ' + App.esc(order.pickup_detail) : '') + '</div>' +
       '<div>도착: ' + App.esc(order.dropoff_address) + (order.dropoff_detail ? ' ' + App.esc(order.dropoff_detail) : '') + '</div>' +
       '<div>배달료: ' + money(order.delivery_fee) + ' · 현재 라이더: ' + App.esc(order.rider_name || '없음') + '</div>';
-    fillAssignSelect(orderId);
     App.openModal('assignModal');
+    if (!S.riders.length) {
+      try { await loadRiders(); } catch (e) { /* ignore */ }
+    }
+    fillAssignSelect(orderId);
   }
 
   async function confirmAssign() {
