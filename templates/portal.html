@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}별별딜리버리 | 배달대행·퀵서비스 플랫폼{% endblock %}
+{% block description %}별별딜리버리 배달대행 플랫폼 — 상점 콜 접수, 관리자 관제, 라이더 배차 배달{% endblock %}
+{% block manifest %}/portal-manifest.json{% endblock %}
+{% block bodyclass %}page-portal{% endblock %}
+{% block body %}
+<header class="portal-header">
+  <div class="portal-header-inner">
+    <a class="brand" href="/">
+      <img src="/static/icons/portal-192.png" alt="별별딜리버리" width="36" height="36">
+      <span class="brand-text"><strong>별별딜리버리</strong><em>BYEOLBYEOL DELIVERY</em></span>
+    </a>
+    <nav class="portal-nav">
+      <a href="/store">상점</a>
+      <a href="/admin">관리자</a>
+      <a href="/rider">라이더</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="pill pill-gold">서울 용산 · 마포 · 서대문 · 중구</span>
+        <h1>배달의 모든 순간을<br><span class="grad-text">한 곳에서.</span></h1>
+        <p class="hero-sub">상점은 콜을 접수하고, 관리자는 실시간으로 관제하며, 라이더는 한 손으로 배차를 수락합니다.
+          별별딜리버리 배달대행 통합 플랫폼에 오신 것을 환영합니다.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="/store">상점으로 시작하기</a>
+          <a class="btn btn-ghost" href="/rider">라이더 앱 열기</a>
+        </div>
+        <ul class="hero-points">
+          <li><span class="dot dot-gold"></span>실시간 콜 접수 · 배차 · 픽업 · 전달 완료</li>
+          <li><span class="dot dot-mint"></span>예치금 정산 · 요금 자동 계산</li>
+          <li><span class="dot dot-sky"></span>상점 PC/모바일 · 라이더 모바일 PWA 지원</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <img src="/static/img/logo.png" alt="별별딜리버리 로고" width="320" height="320">
+        </div>
+        <div class="hero-glow"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="section-head">
+      <span class="eyebrow">SERVICES</span>
+      <h2>세 가지 화면, 하나의 흐름</h2>
+      <p>역할에 맞는 전용 앱으로 바로 들어가세요. 각 앱은 홈 화면에 설치(PWA)할 수 있습니다.</p>
+    </div>
+    <div class="role-grid">
+      <a class="role-card role-store" href="/store">
+        <div class="role-icon"><img src="/static/icons/store-192.png" alt="" width="64" height="64"></div>
+        <h3>상점</h3>
+        <p>콜 접수, 자사 주문 현황 실시간 조회, 예치금·정산 내역까지. PC와 모바일 모두에 최적화.</p>
+        <span class="role-link">상점 로그인 →</span>
+      </a>
+      <a class="role-card role-admin" href="/admin">
+        <div class="role-icon"><img src="/static/icons/admin-192.png" alt="" width="64" height="64"></div>
+        <h3>관리자</h3>
+        <p>전체 콜 실시간 관제, 기사 수동 배차·변경·취소, 상점·라이더·요금 기준 관리, 일별 매출 요약.</p>
+        <span class="role-link">관리자 로그인 →</span>
+      </a>
+      <a class="role-card role-rider" href="/rider">
+        <div class="role-icon"><img src="/static/icons/rider-192.png" alt="" width="64" height="64"></div>
+        <h3>라이더</h3>
+        <p>출근·휴식 토글, 대기 콜 확인, 콜 수락 → 픽업 완료 → 전달 완료 원터치, 운행 내역·정산 수익.</p>
+        <span class="role-link">라이더 로그인 →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="section-head">
+      <span class="eyebrow">PRICING</span>
+      <h2>별별딜리버리 요금 기준</h2>
+      <p>관리자 화면에서 요금·할증 기준을 수정하면 상점의 콜 접수 배달료에 바로 반영됩니다.</p>
+    </div>
+    <div class="pricing-grid">
+      {% for p in pricing %}
+      <div class="price-card">
+        <div class="price-top">
+          <span class="price-label">{{ p.label }}</span>
+          <span class="price-value">{{ '{:,.0f}'.format(p.value) }}<small>{{ p.unit }}</small></span>
+        </div>
+        <p class="price-desc">{{ p.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="about-grid">
+      <div>
+        <span class="eyebrow">ABOUT</span>
+        <h2>별별딜리버리</h2>
+        <p>{{ business.areas }}</p>
+        <p>운영시간 {{ business.hours }}</p>
+        <p>대표 {{ business.ceo }} · 사업자등록번호 {{ business.biz_no }} · 개업 {{ business.opened }}</p>
+      </div>
+      <div class="about-contact">
+        <div class="contact-row"><span>전화</span><strong>{{ business.phone }}</strong></div>
+        <div class="contact-row"><span>이메일</span><strong>{{ business.email }}</strong></div>
+        <div class="contact-row"><span>사업장</span><strong>{{ business.address }}</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section notice-section">
+    <div class="notice-card">
+      <h3>초기 운영 안내</h3>
+      <ul>
+        <li>초기 체험용 데모 계정(관리자 <code>admin</code>, 상점 <code>store1</code>, 라이더 <code>rider1</code>)이 생성되어 있습니다. <strong>로그인 후 반드시 비밀번호를 변경</strong>해 주세요.</li>
+        <li>데이터베이스는 SQLite로 저장됩니다. 실제 상용 영업 전에는 외부 영구 데이터베이스(PostgreSQL 등)와 HTTPS 전용 도메인 연결을 권장합니다.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="portal-footer">
+  <div>
+    <strong>{{ business.name }}</strong> · 대표 {{ business.ceo }} · 사업자등록번호 {{ business.biz_no }}<br>
+    {{ business.address }} · {{ business.phone }} · {{ business.email }}
+  </div>
+  <div class="footer-links">
+    <a href="/privacy">개인정보처리방침</a>
+    <a href="/store/privacy">상점</a>
+    <a href="/admin/privacy">관리자</a>
+    <a href="/rider/privacy">라이더</a>
+  </div>
+</footer>
+{% endblock %}

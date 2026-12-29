@@ -1,0 +1,28 @@
+<div id="pwdModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="pwdModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pwdModalTitle">
+    <div class="modal-head">
+      <h3 id="pwdModalTitle">비밀번호 변경</h3>
+      <button class="icon-btn" type="button" data-close="pwdModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="pwdForm" class="form" novalidate>
+      <label class="field">
+        <span>현재 비밀번호</span>
+        <input type="password" id="pwdCurrent" autocomplete="current-password" required>
+      </label>
+      <label class="field">
+        <span>새 비밀번호 <small class="hint">8자 이상 · 영문 + 숫자 + 특수문자</small></span>
+        <input type="password" id="pwdNew" autocomplete="new-password" required>
+      </label>
+      <label class="field">
+        <span>새 비밀번호 확인</span>
+        <input type="password" id="pwdConfirm" autocomplete="new-password" required>
+      </label>
+      <div id="pwdError" class="form-error" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="pwdModal">취소</button>
+        <button type="submit" class="btn btn-gold">변경 저장</button>
+      </div>
+    </form>
+  </div>
+</div>

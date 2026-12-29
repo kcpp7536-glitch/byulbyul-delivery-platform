@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}별별딜리버리{% endblock %}</title>
+  <meta name="description" content="{% block description %}별별딜리버리 배달대행·퀵서비스 플랫폼{% endblock %}">
+  <meta name="theme-color" content="#0e1116">
+  <link rel="manifest" href="{% block manifest %}/portal-manifest.json{% endblock %}">
+  <link rel="icon" href="/static/icons/favicon.ico">
+  <link rel="icon" type="image/png" href="/static/icons/portal-64.png">
+  <link rel="apple-touch-icon" href="{% block apple_icon %}/static/icons/portal-192.png{% endblock %}">
+  <link rel="stylesheet" href="/static/css/app.css">
+  {% block head %}{% endblock %}
+</head>
+<body data-role="{{ role }}" class="{% block bodyclass %}{% endblock %}">
+  {% block body %}{% endblock %}
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}별별딜리버리 라이더{% endblock %}
+{% block description %}별별딜리버리 배달대행 라이더 콜 수락·픽업·전달·수익 확인{% endblock %}
+{% block manifest %}/rider/manifest.json{% endblock %}
+{% block apple_icon %}/static/icons/rider-192.png{% endblock %}
+{% block bodyclass %}page-app role-rider{% endblock %}
+{% block body %}
+<section id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="/static/icons/rider-192.png" alt="" width="56" height="56">
+      <div>
+        <span class="eyebrow">BYEOLBYEOL DELIVERY</span>
+        <h1>라이더 로그인</h1>
+      </div>
+    </div>
+    <p class="login-sub">별별딜리버리 배달대행 · 라이더용 배차 앱</p>
+    <form id="loginForm" class="form" novalidate>
+      <label class="field">
+        <span>라이더 아이디</span>
+        <input type="text" id="loginUsername" name="username" autocomplete="username" autocapitalize="none" placeholder="예: rider1" required>
+      </label>
+      <label class="field">
+        <span>비밀번호</span>
+        <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="비밀번호" required>
+      </label>
+      <div id="loginError" class="form-error" hidden></div>
+      <button type="submit" class="btn btn-sky btn-block btn-lg" id="loginSubmit">로그인</button>
+    </form>
+    <div class="demo-note">
+      <strong>데모 계정</strong> · 아이디 <code>rider1</code> / 비밀번호 <code>Rider!2345</code><br>
+      로그인 후 초기 비밀번호를 반드시 변경해 주세요.
+    </div>
+    <div class="login-links">
+      <a href="/">← 포털로 돌아가기</a>
+      <a href="/rider/privacy">개인정보처리방침</a>
+    </div>
+    <button class="btn btn-ghost btn-block" id="showRegisterBtn" type="button" style="margin-top:14px">라이더 등록 신청 (유상운송보험 가입증명서 필요)</button>
+  </div>
+</section>
+
+<section id="registerView" class="login-wrap" hidden>
+  <div class="login-card login-card-wide">
+    <div class="login-brand">
+      <img src="/static/icons/rider-192.png" alt="" width="48" height="48">
+      <div>
+        <span class="eyebrow">RIDER SIGN UP</span>
+        <h1>라이더 등록 신청</h1>
+      </div>
+    </div>
+    <p class="login-sub">유상운송보험 가입증명서를 반드시 첨부해야 등록 신청이 접수됩니다. 관리자 승인 후 출근·콜 수락이 가능합니다.</p>
+    <form id="registerForm" class="form" novalidate enctype="multipart/form-data">
+      <div class="field">
+        <span>보험 유형 선택 <small class="hint">필수</small></span>
+        <div class="segmented segmented-2 reg-type-seg" role="radiogroup" aria-label="보험 유형">
+          <label class="seg"><input type="radio" name="reg_insurance_type" value="personal" checked><span>개인 유상운송보험 <small>증명서 제출 · 관리자 승인</small></span></label>
+          <label class="seg"><input type="radio" name="reg_insurance_type" value="hourly"><span>시간제 유상운송보험 <small>즉시 적용 · 콜비 차감</small></span></label>
+        </div>
+      </div>
+      <div class="grid-2 grid-tight">
+        <label class="field"><span>아이디</span><input type="text" id="regUsername" maxlength="32" autocapitalize="none" placeholder="영문·숫자 3~32자" required></label>
+        <label class="field"><span>이름</span><input type="text" id="regName" maxlength="40" required></label>
+        <label class="field"><span>비밀번호 <small class="hint">8자 이상 · 영문+숫자+특수문자</small></span><input type="password" id="regPassword" maxlength="72" autocomplete="new-password" required></label>
+        <label class="field"><span>비밀번호 확인</span><input type="password" id="regPasswordConfirm" maxlength="72" autocomplete="new-password" required></label>
+        <label class="field"><span>연락처</span><input type="tel" id="regPhone" maxlength="20" placeholder="010-0000-0000" required></label>
+        <label class="field"><span>소속 지사</span><select id="regBranch" required></select></label>
+      </div>
+      <div class="card form-card" id="regPersonalBox" style="padding:16px">
+        <h3 class="card-title"><span class="step">보험</span> 개인 유상운송보험 정보</h3>
+        <div class="grid-2 grid-tight">
+          <label class="field"><span>보험사명</span><select id="regInsuranceCompanySelect" data-insurer></select></label>
+          <label class="field" id="regInsurerCustomWrap" hidden><span>보험사 직접 입력</span><input type="text" id="regInsuranceCompany" maxlength="80" placeholder="예: ○○손해보험"></label>
+          <label class="field"><span>증권번호</span><input type="text" id="regInsurancePolicy" maxlength="64" placeholder="예: 2026-000000"></label>
+          <label class="field"><span>보험 만료일</span><input type="date" id="regInsuranceExpiry"></label>
+        </div>
+        <label class="field" style="margin-top:12px">
+          <span>유상운송보험 가입증명서 <small class="hint">필수 · PNG·JPG·WEBP·PDF · 최대 5MB</small></span>
+          <input type="file" id="regInsuranceDoc" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf">
+        </label>
+      </div>
+      <div class="card form-card" id="regHourlyBox" style="padding:16px" hidden>
+        <h3 class="card-title"><span class="step">보험</span> 시간제 유상운송보험 가입 (콜비 차감)</h3>
+        <label class="field"><span>보험사 <small class="hint">시간제보험 취급 보험사</small></span><select id="regHourlyInsurer" data-insurer></select></label>
+        <label class="field" id="regHourlyCustomWrap" hidden><span>보험사 직접 입력</span><input type="text" id="regHourlyCustom" maxlength="80"></label>
+        <label class="field"><span>차량(이륜차) 번호판</span><input type="text" id="regVehiclePlate" maxlength="20" placeholder="예: 123가 4567"></label>
+        <label class="check-field" style="margin-top:10px"><input type="checkbox" id="regLicenseConfirm"><span>운전면허 보유 및 본인 확인</span></label>
+        <label class="check-field" style="margin-top:6px"><input type="checkbox" id="regTermsAgree"><span>시간제보험 약관 및 콜비 차감 동의</span></label>
+        <p class="ins-note" style="margin-top:12px">가입 신청 즉시 관리자 정책(자동 승인 ON)에 따라 바로 적용되어 운행할 수 있으며, 콜 전달 완료 시 콜비(배달료 정산)에서 시간제보험료가 자동 차감됩니다. 실제 법적 보장을 위해서는 보험사 제휴 API 연동이 필요하며, 현재는 플랫폼 내 시간제보험 적용·콜비 차감 정산 모드로 동작합니다.</p>
+      </div>
+      <div id="regError" class="form-error" hidden></div>
+      <div id="regSuccess" class="form-success" hidden></div>
+      <button type="submit" class="btn btn-sky btn-block btn-lg" id="regSubmit">등록 신청하기</button>
+    </form>
+    <div class="login-links">
+      <a href="#" id="showLoginLink">← 로그인으로 돌아가기</a>
+      <a href="/rider/privacy">개인정보처리방침</a>
+    </div>
+  </div>
+</section>
+
+<div id="appView" class="app" hidden>
+  <header class="topbar">
+    <div class="topbar-left">
+      <img class="topbar-logo" src="/static/icons/rider-192.png" alt="" width="34" height="34">
+      <div class="topbar-title">
+        <strong>별별딜리버리 라이더</strong>
+        <span id="userName">-</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="openPwdBtn" type="button" title="비밀번호 변경" aria-label="비밀번호 변경">🔑</button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <div id="mustChangeBanner" class="banner-warn" hidden>
+    <span>초기 비밀번호를 사용 중입니다. 지금 바로 변경해 주세요.</span>
+    <button class="btn btn-sky btn-sm" id="bannerPwdBtn" type="button">변경</button>
+  </div>
+
+  <section id="riderPendingView" class="rider-pending" hidden>
+    <div class="pending-card">
+      <span class="pill pill-gold" id="pendingPill">승인 대기</span>
+      <h2 id="pendingTitle">관리자 승인을 기다리고 있습니다</h2>
+      <p id="pendingDesc">제출하신 유상운송보험 가입증명서를 관리자가 확인한 뒤 승인해 드립니다. 승인되면 이 화면이 자동으로 바뀝니다.</p>
+      <div id="pendingReason" class="pending-reason" hidden></div>
+      <div class="pending-info" id="pendingInfo"></div>
+      <button class="btn btn-sky btn-block" id="pendingRefreshBtn" type="button">↻ 승인 상태 다시 확인</button>
+      <div class="pending-hourly" id="pendingHourlyBox">
+        <h3 style="font-size:1rem;margin-bottom:6px">시간제 유상운송보험으로 바로 가입하기</h3>
+        <p style="margin-bottom:10px">개인 유상운송보험 증명서가 준비되지 않았거나 승인을 기다리는 동안에도 시간제 유상운송보험에 가입하면 즉시 적용되어 바로 운행할 수 있습니다. (콜 완료 시 보험료가 콜비에서 차감됩니다)</p>
+        <label class="field"><span>보험사</span><select id="pendingInsurer" data-insurer></select></label>
+        <label class="field" id="pendingInsurerCustomWrap" hidden><span>보험사 직접 입력</span><input type="text" id="pendingInsurerCustom" maxlength="80"></label>
+        <label class="field"><span>차량(이륜차) 번호판</span><input type="text" id="pendingPlate" maxlength="20" placeholder="예: 123가 4567"></label>
+        <label class="check-field" style="margin-top:8px"><input type="checkbox" id="pendingLicense"><span>운전면허 보유·본인 확인</span></label>
+        <label class="check-field" style="margin-top:6px"><input type="checkbox" id="pendingTerms"><span>시간제보험 약관 및 콜비 차감 동의</span></label>
+        <div id="pendingHourlyError" class="form-error" style="margin-top:8px" hidden></div>
+        <button class="btn btn-sky btn-block" id="pendingHourlyBtn" type="button" style="margin-top:10px">시간제보험 가입(콜비 차감)</button>
+        <p class="auth-note" style="margin-top:8px">실제 법적 보장을 위해서는 보험사 제휴 API 연동이 필요하며, 현재는 플랫폼 내 시간제보험 적용·콜비 차감 정산 모드로 동작합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="riderApprovedArea">
+  <main class="container container-narrow rider-main">
+    <!-- 출근/상태 카드 -->
+    <section class="rider-status-card" id="riderStatusCard">
+      <div class="rider-status-top">
+        <div>
+          <span class="eyebrow">MY STATUS</span>
+          <h2 id="riderStatusText">미출근</h2>
+          <p id="riderStatusDesc">출근 버튼을 누르면 배차 대기 상태가 됩니다.</p>
+        </div>
+        <span class="status-orb" id="riderStatusOrb"></span>
+      </div>
+      <div class="rider-status-actions">
+        <button class="btn btn-sky btn-lg" id="btnGoAvailable" type="button">출근하기</button>
+        <button class="btn btn-ghost btn-lg" id="btnRest" type="button">휴식하기</button>
+        <button class="btn btn-ghost btn-lg" id="btnOffline" type="button">퇴근하기</button>
+      </div>
+      <div class="oc-meta" id="riderInsuranceBadge" style="margin-bottom:10px"></div>
+      <div class="rider-today">
+        <div><span>오늘 완료</span><strong id="riderTodayDelivered">0건</strong></div>
+        <div><span>오늘 정산 수익</span><strong id="riderTodayPayout">0원</strong></div>
+        <div><span>수수료율</span><strong id="riderFeeRate">-</strong></div>
+      </div>
+    </section>
+
+    <!-- 내 운행 -->
+    <section class="tab-view is-active" data-view="jobs">
+      <div class="section-title-row">
+        <h2>진행 중인 콜</h2>
+        <button class="btn btn-ghost btn-sm" id="riderRefreshBtn" type="button">↻</button>
+      </div>
+      <div id="riderActiveOrders" class="order-cards"></div>
+
+      <div class="section-title-row">
+        <h2>배차 대기 콜</h2>
+        <span class="count-pill" id="availableCount">0건</span>
+      </div>
+      <div id="riderAvailableOrders" class="order-cards"></div>
+    </section>
+
+    <!-- 운행 내역 -->
+    <section class="tab-view" data-view="history">
+      <div class="section-title-row">
+        <h2>내 운행 내역</h2>
+      </div>
+      <div class="chips" id="riderHistoryFilter">
+        <button class="chip is-active" data-status="" type="button">전체</button>
+        <button class="chip" data-status="delivered" type="button">완료</button>
+        <button class="chip" data-status="cancelled" type="button">취소</button>
+        <button class="chip" data-status="active" type="button">진행 중</button>
+      </div>
+      <div id="riderHistory" class="order-cards"></div>
+    </section>
+
+    <!-- 수익 -->
+    <section class="tab-view" data-view="earnings">
+      <div class="section-title-row">
+        <h2>정산 수익</h2>
+      </div>
+      <div class="rider-today rider-today-lg">
+        <div><span>오늘 완료</span><strong id="earningTodayDelivered">0건</strong></div>
+        <div><span>오늘 실수령액</span><strong id="earningTodayPayout">0원</strong></div>
+      </div>
+      <div class="pending-info" id="earningTodayBreakdown" style="margin-bottom:14px">-</div>
+      <div class="list-table" id="earningsTable">
+        <div class="lt-head lt-earnings"><span>날짜</span><span>완료</span><span>배달료 합계</span><span>수수료</span><span>보험료 차감</span><span>실수령액</span></div>
+      </div>
+      <p class="fine-print">실수령액 = 배달료 − 수수료 − 시간제보험료 차감. 시간제 유상운송보험이 켜져 있는 동안 콜 전달 완료 시마다 시간제보험료가 콜비에서 자동 차감됩니다.</p>
+    </section>
+
+    <!-- 보험 설정 -->
+    <section class="tab-view" data-view="insurance">
+      <div class="section-title-row"><h2>유상운송보험 설정</h2></div>
+      <div class="rider-ins-card">
+        <div class="rider-ins-head"><h3>내 보험 상태</h3><span class="pill" id="insStatusPill">-</span></div>
+        <div class="pending-info" id="insInfoBox">-</div>
+        <div class="ins-fee-line"><span>시간제보험료 (콜당)</span><strong id="insFeePerCall">-</strong></div>
+        <button class="btn btn-ghost btn-block" id="insToggleBtn" type="button" hidden>시간제보험 끄기</button>
+        <p class="ins-note">실제 법적 보장을 위해서는 보험사 제휴 API 연동이 필요하며, 현재는 플랫폼 내 시간제보험 적용·콜비 차감 정산 모드로 동작합니다. 시간제보험이 켜져 있으면 콜 전달 완료 시 배달료 정산에서 시간제보험료가 자동 차감됩니다.</p>
+      </div>
+      <div class="rider-ins-card">
+        <div class="rider-ins-head"><h3>시간제 유상운송보험 가입(콜비 차감)</h3></div>
+        <label class="field"><span>보험사 <small class="hint">시간제보험 취급 보험사</small></span><select id="insInsurer" data-insurer></select></label>
+        <label class="field" id="insInsurerCustomWrap" hidden><span>보험사 직접 입력</span><input type="text" id="insInsurerCustom" maxlength="80"></label>
+        <label class="field"><span>차량(이륜차) 번호판</span><input type="text" id="insPlate" maxlength="20" placeholder="예: 123가 4567"></label>
+        <label class="check-field" style="margin-top:8px"><input type="checkbox" id="insLicense"><span>운전면허 보유·본인 확인</span></label>
+        <label class="check-field" style="margin-top:6px"><input type="checkbox" id="insTerms"><span>시간제보험 약관 및 콜비 차감 동의</span></label>
+        <div id="insError" class="form-error" style="margin-top:8px" hidden></div>
+        <button class="btn btn-sky btn-block" id="insApplyBtn" type="button" style="margin-top:10px">시간제 유상운송보험 가입(콜비 차감)</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="메뉴">
+    <button class="bnav-btn is-active" data-tab="jobs" type="button"><span class="bnav-ico">🛵</span><span>콜</span><span class="tab-badge" id="bnavBadge" hidden>0</span></button>
+    <button class="bnav-btn" data-tab="history" type="button"><span class="bnav-ico">🧾</span><span>운행 내역</span></button>
+    <button class="bnav-btn" data-tab="earnings" type="button"><span class="bnav-ico">💰</span><span>수익</span></button>
+    <button class="bnav-btn" data-tab="insurance" type="button"><span class="bnav-ico">🛡️</span><span>보험</span></button>
+  </nav>
+  </div>
+</div>
+
+{% include "partials/_pwd_modal.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/common.js"></script>
+<script src="/static/js/rider.js"></script>
+{% endblock %}

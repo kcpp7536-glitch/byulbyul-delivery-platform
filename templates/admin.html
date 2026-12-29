@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+{% block title %}별별딜리버리 관리자{% endblock %}
+{% block description %}별별딜리버리 배달대행 관리자 관제·상점·라이더·요금 관리{% endblock %}
+{% block manifest %}/admin/manifest.json{% endblock %}
+{% block apple_icon %}/static/icons/admin-192.png{% endblock %}
+{% block bodyclass %}page-app role-admin{% endblock %}
+{% block body %}
+<section id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="/static/icons/admin-192.png" alt="" width="56" height="56">
+      <div>
+        <span class="eyebrow">BYEOLBYEOL DELIVERY</span>
+        <h1>관리자 로그인</h1>
+      </div>
+    </div>
+    <p class="login-sub">별별딜리버리 배달대행 · 통합 관제 및 운영 관리</p>
+    <form id="loginForm" class="form" novalidate>
+      <label class="field">
+        <span>관리자 아이디</span>
+        <input type="text" id="loginUsername" name="username" autocomplete="username" autocapitalize="none" placeholder="예: admin" required>
+      </label>
+      <label class="field">
+        <span>비밀번호</span>
+        <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="비밀번호" required>
+      </label>
+      <div id="loginError" class="form-error" hidden></div>
+      <button type="submit" class="btn btn-mint btn-block" id="loginSubmit">로그인</button>
+    </form>
+    <div class="demo-note">
+      <strong>데모 계정</strong> · 아이디 <code>admin</code> / 비밀번호 <code>Admin!2345</code><br>
+      로그인 후 초기 비밀번호를 반드시 변경해 주세요.
+    </div>
+    <div class="login-links">
+      <a href="/">← 포털로 돌아가기</a>
+      <a href="/admin/privacy">개인정보처리방침</a>
+    </div>
+  </div>
+</section>
+
+<div id="appView" class="app" hidden>
+  <header class="topbar">
+    <div class="topbar-left">
+      <img class="topbar-logo" src="/static/icons/admin-192.png" alt="" width="34" height="34">
+      <div class="topbar-title">
+        <strong>별별딜리버리 관리자</strong>
+        <span id="userName">-</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="live-pill" id="livePill"><span class="live-dot"></span>실시간 관제</span>
+      <button class="icon-btn" id="openPwdBtn" type="button" title="비밀번호 변경" aria-label="비밀번호 변경">🔑</button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <div id="mustChangeBanner" class="banner-warn" hidden>
+    <span>초기 비밀번호를 사용 중입니다. 보안을 위해 지금 바로 비밀번호를 변경해 주세요.</span>
+    <button class="btn btn-mint btn-sm" id="bannerPwdBtn" type="button">비밀번호 변경</button>
+  </div>
+
+  <nav class="tabbar tabbar-wide" aria-label="메뉴">
+    <button class="tab-btn is-active" data-tab="dashboard" type="button"><span class="tab-ico">📡</span><span>관제 대시보드</span></button>
+    <button class="tab-btn" data-tab="stores" type="button"><span class="tab-ico">🏪</span><span>상점 관리</span></button>
+    <button class="tab-btn" data-tab="riders" type="button"><span class="tab-ico">🛵</span><span>라이더 관리</span><span class="tab-badge" id="tabBadgePending" hidden>0</span></button>
+    <button class="tab-btn" data-tab="branches" type="button"><span class="tab-ico">🏢</span><span>지사 관리</span></button>
+    <button class="tab-btn" data-tab="pricing" type="button"><span class="tab-ico">💲</span><span>요금 기준</span></button>
+    <button class="tab-btn" data-tab="summary" type="button"><span class="tab-ico">📊</span><span>매출 요약</span></button>
+    <button class="tab-btn" data-tab="channels" type="button"><span class="tab-ico">🔗</span><span>채널 연동</span></button>
+  </nav>
+
+  <main class="container container-wide">
+    <!-- 관제 대시보드 -->
+    <section class="tab-view is-active" data-view="dashboard">
+      <div class="stat-grid" id="adminStats">
+        <div class="stat-card stat-gold"><span>접수 대기</span><strong id="ovReceived">0</strong><small>배차가 필요한 콜</small></div>
+        <div class="stat-card"><span>배차 완료</span><strong id="ovAssigned">0</strong><small>라이더 픽업 전</small></div>
+        <div class="stat-card"><span>픽업·운행 중</span><strong id="ovPicked">0</strong><small>전달 대기</small></div>
+        <div class="stat-card stat-mint"><span>오늘 완료</span><strong id="ovDeliveredToday">0</strong><small id="ovTodayCreated">오늘 접수 0건</small></div>
+        <div class="stat-card"><span>오늘 배달료 매출</span><strong id="ovRevenue">0원</strong><small id="ovCompany">회사 수수료 0원</small></div>
+        <div class="stat-card"><span>라이더</span><strong id="ovRiders">0</strong><small id="ovRidersDetail">대기 0 · 운행 0</small></div>
+      </div>
+
+      <div class="view-head">
+        <div>
+          <h2>전체 콜 실시간 관제</h2>
+          <p>상태·채널·상점별로 필터하고 기사 배차·변경·취소를 처리합니다.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="adminRefreshBtn" type="button">↻ 새로고침</button>
+      </div>
+      <div class="chips" id="adminStatusFilter">
+        <button class="chip is-active" data-status="" type="button">전체</button>
+        <button class="chip" data-status="received" type="button">접수 대기</button>
+        <button class="chip" data-status="assigned" type="button">배차 완료</button>
+        <button class="chip" data-status="picked_up" type="button">픽업 완료</button>
+        <button class="chip" data-status="delivered" type="button">전달 완료</button>
+        <button class="chip" data-status="cancelled" type="button">취소</button>
+      </div>
+      <div class="filter-row">
+        <label class="inline-field">
+          <span>채널</span>
+          <select id="adminChannelFilter">
+            <option value="">전체 채널</option>
+            <option value="direct">자체콜</option>
+            <option value="baemin">배달의민족</option>
+            <option value="coupangeats">쿠팡이츠</option>
+            <option value="yogiyo">요기요</option>
+            <option value="ddangyo">땡겨요</option>
+          </select>
+        </label>
+        <label class="inline-field">
+          <span>지사</span>
+          <select id="adminBranchFilter"><option value="">전체 지사</option></select>
+        </label>
+        <label class="inline-field">
+          <span>상점</span>
+          <select id="adminStoreFilter"><option value="">전체 상점</option></select>
+        </label>
+        <label class="inline-field inline-grow">
+          <span>검색</span>
+          <input type="search" id="adminOrderSearch" maxlength="80" placeholder="주소 · 고객 연락처 · 상점 · 라이더">
+        </label>
+      </div>
+      <div class="list-table table-orders" id="adminOrders">
+        <div class="lt-head">
+          <span>접수</span><span>상태</span><span>채널</span><span>상점 · 고객</span><span>경로</span><span>결제 · 금액</span><span>라이더</span><span>관리</span>
+        </div>
+        <div class="empty" id="adminOrdersEmpty" hidden>조건에 맞는 콜이 없습니다.</div>
+      </div>
+    </section>
+
+    <!-- 상점 관리 -->
+    <section class="tab-view" data-view="stores">
+      <div class="view-head">
+        <div>
+          <h2>상점 관리</h2>
+          <p>상점 목록·추가·예치금 충전·계정 설정을 관리합니다.</p>
+        </div>
+        <button class="btn btn-mint btn-sm" id="addStoreBtn" type="button">＋ 상점 추가</button>
+      </div>
+      <div class="list-table" id="storesTable">
+        <div class="lt-head lt-stores">
+          <span>ID</span><span>상점명</span><span>아이디</span><span>대표 · 연락처</span><span>예치금</span><span>주문</span><span>상태</span><span>관리</span>
+        </div>
+        <div class="empty" id="storesEmpty" hidden>등록된 상점이 없습니다.</div>
+      </div>
+    </section>
+
+    <!-- 라이더 관리 -->
+    <section class="tab-view" data-view="riders">
+      <div class="view-head">
+        <div>
+          <h2>라이더 관리</h2>
+          <p>라이더 출근 상태·수수료율·유상운송보험 가입증명서·등록 승인을 관리합니다.</p>
+        </div>
+        <button class="btn btn-mint btn-sm" id="addRiderBtn" type="button">＋ 라이더 추가</button>
+      </div>
+      <div class="chips" id="riderApprovalFilter">
+        <button class="chip is-active" data-approval="" type="button">전체</button>
+        <button class="chip" data-approval="pending" type="button">승인 대기 <span id="pendingCountChip"></span></button>
+        <button class="chip" data-approval="approved" type="button">승인됨</button>
+        <button class="chip" data-approval="rejected" type="button">반려됨</button>
+      </div>
+      <div class="list-table" id="ridersTable">
+        <div class="lt-head lt-riders">
+          <span>이름</span><span>지사·연락처</span><span>출근</span><span>승인</span><span>유상운송보험</span><span>오늘 운행</span><span>관리</span>
+        </div>
+        <div class="empty" id="ridersEmpty" hidden>등록된 라이더가 없습니다.</div>
+      </div>
+    </section>
+
+    <!-- 지사 관리 -->
+    <section class="tab-view" data-view="branches">
+      <div class="view-head">
+        <div>
+          <h2>지사 개설 및 관리</h2>
+          <p>지사별 담당 구역·지사장·연락처를 관리합니다. 상점·라이더·주문은 지사에 연결됩니다.</p>
+        </div>
+        <button class="btn btn-mint btn-sm" id="addBranchBtn" type="button">＋ 지사 개설</button>
+      </div>
+      <div class="list-table" id="branchesTable">
+        <div class="lt-head">
+          <span>ID</span><span>지사명</span><span>담당 구역</span><span>지사장·연락처</span><span>상점·라이더</span><span>진행 콜</span><span>상태</span><span>관리</span>
+        </div>
+        <div class="empty" id="branchesEmpty" hidden>등록된 지사가 없습니다.</div>
+      </div>
+    </section>
+
+    <!-- 요금 기준 -->
+    <section class="tab-view" data-view="pricing">
+      <div class="view-head">
+        <div>
+          <h2>요금 · 할증 기준</h2>
+          <p>별별딜리버리 기본 요금 기준입니다. 수정 후 저장하면 상점 콜 접수의 자동 배달료에 즉시 반영됩니다.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="pricingResetBtn" type="button">↺ 되돌리기</button>
+      </div>
+      <form id="pricingForm" class="pricing-form card"></form>
+      <div class="card settings-card">
+        <h3 class="card-title">시간제 유상운송보험 설정</h3>
+        <p class="modal-desc">시간제보험에 가입한 라이더가 콜을 전달 완료할 때마다 <b>콜비(배달료 정산)에서 시간제보험료를 자동 차감</b>합니다. 실제 법적 보장을 위해서는 보험사 제휴 API 연동이 필요하며, 현재는 플랫폼 내 시간제보험 적용·콜비 차감 정산 모드로 동작합니다.</p>
+        <div class="grid-2 grid-tight">
+          <label class="field"><span>시간제보험료 (콜당) <small class="hint">원</small></span><input type="number" id="settingHourlyFee" min="0" max="100000" step="100" inputmode="numeric"></label>
+          <label class="check-field" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="settingHourlyAuto"><span>시간제보험 가입 즉시 승인·적용 (자동 승인)</span></label>
+        </div>
+        <p class="fine-print" id="settingHourlySummary">-</p>
+      </div>
+      <div class="submit-row">
+        <div id="pricingError" class="form-error" hidden></div>
+        <button class="btn btn-mint btn-lg" id="pricingSaveBtn" type="button">요금 기준 저장</button>
+      </div>
+    </section>
+
+    <!-- 매출 요약 -->
+    <section class="tab-view" data-view="summary">
+      <div class="view-head">
+        <div>
+          <h2>일별 매출 · 정산 요약</h2>
+          <p>최근 7일간 접수·완료·취소 건수와 배달료 매출, 수수료 수입, 시간제보험료 차감, 라이더 실수령액입니다.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="summaryRefreshBtn" type="button">↻ 새로고침</button>
+      </div>
+      <div class="list-table" id="dailyTable">
+        <div class="lt-head lt-daily">
+          <span>날짜</span><span>접수</span><span>완료</span><span>취소</span><span>배달료 매출</span><span>수수료 수입</span><span>시간제보험 차감</span><span>라이더 실수령</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 채널 연동 -->
+    <section class="tab-view" data-view="channels">
+      <div class="view-head">
+        <div>
+          <h2>주문 채널 연동 관리</h2>
+          <p>상점별로 배달의민족 · 쿠팡이츠 · 요기요 · 땡겨요 웹훅 연동을 설정합니다.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="adminIntegRefreshBtn" type="button">↻ 새로고침</button>
+      </div>
+      <div class="filter-row">
+        <label class="inline-field inline-grow">
+          <span>연동을 설정할 상점</span>
+          <select id="adminIntegStore"></select>
+        </label>
+      </div>
+      <div class="notice-inline">
+        <strong>안내</strong> · 실제 배민·쿠팡이츠·요기요·땡겨요의 실시간 주문 자동 수신은 각 플랫폼의 <b>공식 배달대행 제휴 API 계약과 가맹점 인증 승인</b> 후 웹훅/중계기를 연결해야 동작합니다. 여기서는 표준 웹훅 수신 규격(<code>POST /api/integrations/&lt;channel&gt;/webhook</code>)과 연동 설정을 미리 구성하고 테스트 주문으로 흐름을 검증합니다.
+      </div>
+      <div class="channel-grid" id="adminIntegrations"></div>
+    </section>
+  </main>
+</div>
+
+{% include "partials/_pwd_modal.html" %}
+
+<!-- 배차 모달 -->
+<div id="assignModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="assignModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="assignModalTitle">
+    <div class="modal-head">
+      <h3 id="assignModalTitle">기사 배차</h3>
+      <button class="icon-btn" type="button" data-close="assignModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="assignOrderInfo" class="mini-info"></div>
+      <label class="field">
+        <span>배차할 라이더</span>
+        <select id="assignRiderSelect"></select>
+      </label>
+      <div id="assignError" class="form-error" hidden></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" data-close="assignModal">취소</button>
+      <button class="btn btn-mint" type="button" id="assignConfirmBtn">배차 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 취소 모달 -->
+<div id="cancelOrderModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="cancelOrderModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+    <div class="modal-head">
+      <h3 id="cancelModalTitle">콜 취소</h3>
+      <button class="icon-btn" type="button" data-close="cancelOrderModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="cancelOrderInfo" class="mini-info"></div>
+      <label class="field">
+        <span>취소 사유 <small class="hint">예치금은 전액 환불됩니다</small></span>
+        <input type="text" id="cancelReasonInput" maxlength="200" placeholder="예: 상점 요청으로 취소">
+      </label>
+      <div id="cancelError" class="form-error" hidden></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" data-close="cancelOrderModal">닫기</button>
+      <button class="btn btn-danger" type="button" id="cancelConfirmBtn">취소 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 상점 추가 모달 -->
+<div id="storeModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="storeModal"></div>
+  <div class="modal-panel modal-wide" role="dialog" aria-modal="true" aria-labelledby="storeModalTitle">
+    <div class="modal-head">
+      <h3 id="storeModalTitle">상점 추가</h3>
+      <button class="icon-btn" type="button" data-close="storeModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="storeForm" class="form modal-body" novalidate>
+      <div class="grid-2 grid-tight">
+        <label class="field"><span>상점 아이디</span><input type="text" id="storeUsername" maxlength="32" placeholder="영문·숫자 3~32자" required></label>
+        <label class="field"><span>상점명</span><input type="text" id="storeName" maxlength="60" placeholder="예: 별별분식" required></label>
+        <label class="field"><span>대표자명</span><input type="text" id="storeOwner" maxlength="40"></label>
+        <label class="field"><span>연락처</span><input type="tel" id="storePhone" maxlength="20" placeholder="010-0000-0000"></label>
+        <label class="field"><span>초기 예치금 <small class="hint">원</small></span><input type="number" id="storeInitialBalance" min="0" max="100000000" step="1000" inputmode="numeric" placeholder="0"></label>
+        <label class="field"><span>초기 비밀번호</span><input type="password" id="storePassword" maxlength="72" placeholder="8자 이상 · 영문+숫자+특수문자" required></label>
+        <label class="field"><span>소속 지사</span><select id="storeBranch"></select></label>
+      </div>
+      <label class="field"><span>주소</span><input type="text" id="storeAddress" maxlength="200"></label>
+      <div id="storeFormError" class="form-error" hidden></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="storeModal">취소</button>
+        <button class="btn btn-mint" type="submit">상점 추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 상점 수정 모달 -->
+<div id="storeEditModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="storeEditModal"></div>
+  <div class="modal-panel modal-wide" role="dialog" aria-modal="true" aria-labelledby="storeEditTitle">
+    <div class="modal-head">
+      <h3 id="storeEditTitle">상점 정보 수정</h3>
+      <button class="icon-btn" type="button" data-close="storeEditModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="storeEditForm" class="form modal-body" novalidate>
+      <div class="grid-2 grid-tight">
+        <label class="field"><span>상점명</span><input type="text" id="editStoreName" maxlength="60" required></label>
+        <label class="field"><span>대표자명</span><input type="text" id="editStoreOwner" maxlength="40"></label>
+        <label class="field"><span>연락처</span><input type="tel" id="editStorePhone" maxlength="20"></label>
+        <label class="field"><span>비밀번호 재설정 <small class="hint">변경 시에만 입력</small></span><input type="password" id="editStorePassword" maxlength="72" placeholder="비워두면 유지"></label>
+        <label class="field"><span>소속 지사</span><select id="editStoreBranch"></select></label>
+      </div>
+      <label class="field"><span>주소</span><input type="text" id="editStoreAddress" maxlength="200"></label>
+      <label class="check-field"><input type="checkbox" id="editStoreActive"><span>계정 활성화 (체크 해제 시 로그인·콜 접수 차단)</span></label>
+      <div id="storeEditError" class="form-error" hidden></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="storeEditModal">취소</button>
+        <button class="btn btn-mint" type="submit">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 예치금 충전 모달 -->
+<div id="chargeModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="chargeModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="chargeModalTitle">
+    <div class="modal-head">
+      <h3 id="chargeModalTitle">예치금 충전</h3>
+      <button class="icon-btn" type="button" data-close="chargeModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="chargeForm" class="form modal-body" novalidate>
+      <div id="chargeStoreInfo" class="mini-info"></div>
+      <label class="field"><span>충전 금액 <small class="hint">원 (1,000원 이상)</small></span><input type="number" id="chargeAmount" min="1000" max="50000000" step="1000" inputmode="numeric" placeholder="예: 100000" required></label>
+      <label class="field"><span>메모 <small class="hint">선택</small></span><input type="text" id="chargeNote" maxlength="120" placeholder="예: 12월 예치금 입금"></label>
+      <div id="chargeError" class="form-error" hidden></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="chargeModal">취소</button>
+        <button class="btn btn-mint" type="submit">충전</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 라이더 추가 모달 -->
+<div id="riderModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="riderModal"></div>
+  <div class="modal-panel modal-wide" role="dialog" aria-modal="true" aria-labelledby="riderModalTitle">
+    <div class="modal-head">
+      <h3 id="riderModalTitle">라이더 추가</h3>
+      <button class="icon-btn" type="button" data-close="riderModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="riderForm" class="form modal-body" novalidate>
+      <div class="grid-2 grid-tight">
+        <label class="field"><span>라이더 아이디</span><input type="text" id="riderUsername" maxlength="32" placeholder="영문·숫자 3~32자" required></label>
+        <label class="field"><span>이름</span><input type="text" id="riderName" maxlength="40" required></label>
+        <label class="field"><span>연락처</span><input type="tel" id="riderPhone" maxlength="20" placeholder="010-0000-0000"></label>
+        <label class="field"><span>수수료율 <small class="hint">% (회사 수취)</small></span><input type="number" id="riderFeeRate" min="0" max="50" step="0.5" value="20" inputmode="decimal"></label>
+        <label class="field"><span>소속 지사</span><select id="riderBranch"></select></label>
+      </div>
+      <label class="field"><span>초기 비밀번호</span><input type="password" id="riderPassword" maxlength="72" placeholder="8자 이상 · 영문+숫자+특수문자" required></label>
+      <div id="riderFormError" class="form-error" hidden></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="riderModal">취소</button>
+        <button class="btn btn-mint" type="submit">라이더 추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 라이더 수정 모달 -->
+<div id="riderEditModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="riderEditModal"></div>
+  <div class="modal-panel modal-wide" role="dialog" aria-modal="true" aria-labelledby="riderEditTitle">
+    <div class="modal-head">
+      <h3 id="riderEditTitle">라이더 정보 수정</h3>
+      <button class="icon-btn" type="button" data-close="riderEditModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="riderEditForm" class="form modal-body" novalidate>
+      <div class="grid-2 grid-tight">
+        <label class="field"><span>이름</span><input type="text" id="editRiderName" maxlength="40" required></label>
+        <label class="field"><span>연락처</span><input type="tel" id="editRiderPhone" maxlength="20"></label>
+        <label class="field"><span>수수료율 <small class="hint">%</small></span><input type="number" id="editRiderFeeRate" min="0" max="50" step="0.5" inputmode="decimal"></label>
+        <label class="field"><span>운행 상태</span>
+          <select id="editRiderStatus">
+            <option value="offline">미출근</option>
+            <option value="available">배차 대기</option>
+            <option value="rest">휴식 중</option>
+            <option value="busy">운행 중</option>
+          </select>
+        </label>
+        <label class="field"><span>소속 지사</span><select id="editRiderBranch"></select></label>
+      </div>
+      <label class="field"><span>비밀번호 재설정 <small class="hint">변경 시에만 입력</small></span><input type="password" id="editRiderPassword" maxlength="72" placeholder="비워두면 유지"></label>
+      <label class="check-field"><input type="checkbox" id="editRiderActive"><span>계정 활성화</span></label>
+      <div id="riderEditError" class="form-error" hidden></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="riderEditModal">취소</button>
+        <button class="btn btn-mint" type="submit">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 지사 개설/수정 모달 -->
+<div id="branchModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="branchModal"></div>
+  <div class="modal-panel modal-wide" role="dialog" aria-modal="true" aria-labelledby="branchModalTitle">
+    <div class="modal-head">
+      <h3 id="branchModalTitle">지사 개설</h3>
+      <button class="icon-btn" type="button" data-close="branchModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="branchForm" class="form modal-body" novalidate>
+      <div class="grid-2 grid-tight">
+        <label class="field"><span>지사명</span><input type="text" id="branchName" maxlength="60" placeholder="예: 마포지사" required></label>
+        <label class="field"><span>지사장명</span><input type="text" id="branchManager" maxlength="40" placeholder="예: 홍길동" required></label>
+        <label class="field"><span>담당 구역</span><input type="text" id="branchRegion" maxlength="120" placeholder="예: 서울 마포구 일대" required></label>
+        <label class="field"><span>연락처</span><input type="tel" id="branchPhone" maxlength="20" placeholder="010-0000-0000" required></label>
+        <label class="field"><span>운영 상태</span>
+          <select id="branchStatus">
+            <option value="active">운영 중</option>
+            <option value="paused">운영 중지</option>
+          </select>
+        </label>
+      </div>
+      <div id="branchFormError" class="form-error" hidden></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="branchModal">취소</button>
+        <button class="btn btn-mint" type="submit" id="branchSubmitBtn">지사 개설</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 라이더 승인 반려 모달 -->
+<div id="rejectModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="rejectModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <div class="modal-head">
+      <h3 id="rejectModalTitle">라이더 등록 반려</h3>
+      <button class="icon-btn" type="button" data-close="rejectModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="rejectRiderInfo" class="mini-info"></div>
+      <label class="field"><span>반려 사유 <small class="hint">라이더에게 표시됩니다</small></span>
+        <input type="text" id="rejectReasonInput" maxlength="200" placeholder="예: 유상운송보험 가입증명서 만료"></label>
+      <div id="rejectError" class="form-error" hidden></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" data-close="rejectModal">닫기</button>
+      <button class="btn btn-danger" type="button" id="rejectConfirmBtn">반려 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 시크릿 모달 -->
+<div id="secretModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="secretModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="secretModalTitle">
+    <div class="modal-head">
+      <h3 id="secretModalTitle">연동 시크릿 키</h3>
+      <button class="icon-btn" type="button" data-close="secretModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-desc">이 키는 지금 한 번만 표시됩니다. 안전한 곳에 보관하고, 웹훅 호출 시 <code>X-API-Key</code> 헤더 또는 <code>X-Signature: sha256=HMAC_SHA256(본문, 키)</code>로 사용하세요.</p>
+    <div class="secret-box" id="secretValue">-</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="secretCopyBtn">복사</button>
+      <button class="btn btn-mint" type="button" data-close="secretModal">확인</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/common.js"></script>
+<script src="/static/js/admin.js"></script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ role_label }} 개인정보처리방침 | 별별딜리버리{% endblock %}
+{% block description %}별별딜리버리 {{ role_label }} 개인정보처리방침{% endblock %}
+{% block manifest %}{% if role == 'portal' %}/portal-manifest.json{% elif role == 'store' %}/store/manifest.json{% elif role == 'admin' %}/admin/manifest.json{% else %}/rider/manifest.json{% endif %}{% endblock %}
+{% block apple_icon %}{% if role == 'portal' %}/static/icons/portal-192.png{% else %}/static/icons/{{ role }}-192.png{% endif %}{% endblock %}
+{% block bodyclass %}page-privacy{% endblock %}
+{% block body %}
+<header class="portal-header">
+  <div class="portal-header-inner">
+    <a class="brand" href="/">
+      <img src="/static/icons/portal-192.png" alt="별별딜리버리" width="36" height="36">
+      <span class="brand-text"><strong>별별딜리버리</strong><em>BYEOLBYEOL DELIVERY</em></span>
+    </a>
+    <nav class="portal-nav">
+      <a href="/store">상점</a>
+      <a href="/admin">관리자</a>
+      <a href="/rider">라이더</a>
+    </nav>
+  </div>
+</header>
+
+<main class="policy-wrap">
+  <article class="policy-card">
+    <span class="pill pill-gold">{{ role_label }} 앱</span>
+    <h1>별별딜리버리 개인정보처리방침</h1>
+    <p class="policy-meta">시행일: 2026년 12월 30일 · 별별딜리버리 (BYEOLBYEOL DELIVERY)</p>
+
+    <p>별별딜리버리(이하 "회사")는 배달대행·퀵서비스 플랫폼({{ role_label }}용 앱 및 웹, 이하 "서비스")을 제공하면서 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 등 관련 법령이 정하는 바에 따라 개인정보를 안전하게 처리하기 위해 다음과 같이 개인정보처리방침을 공개합니다.</p>
+
+    <h2>1. 수집하는 개인정보 항목</h2>
+    <ul>
+      {% if role == 'store' %}
+      <li><strong>상점 계정 정보</strong>: 상점명, 대표자명, 아이디, 비밀번호(단방향 해시로 저장), 연락처, 사업장 주소</li>
+      <li><strong>서비스 이용 정보</strong>: 접수한 콜의 픽업지·도착지 주소, 고객 연락처, 결제 방식, 상품가, 요청사항, 주문 채널 및 외부 주문번호, 예치금 충전·차감·환불 내역</li>
+      {% elif role == 'admin' %}
+      <li><strong>관리자 계정 정보</strong>: 이름, 아이디, 비밀번호(단방향 해시로 저장)</li>
+      <li><strong>운영 정보</strong>: 상점·라이더 계정 정보, 전체 콜의 접수·배차·픽업·전달·취소 기록, 요금 기준, 채널 연동 설정 정보</li>
+      {% elif role == 'rider' %}
+      <li><strong>라이더 계정 정보</strong>: 이름, 아이디, 비밀번호(단방향 해시로 저장), 연락처, 수수료율, 출근·휴식·운행 상태</li>
+      <li><strong>운행 정보</strong>: 배정된 콜의 픽업지·도착지 주소, 고객 연락처, 배달료, 운행 시각 기록, 정산 수익 내역</li>
+      {% else %}
+      <li><strong>서비스 제공 정보</strong>: 상점·관리자·라이더 계정 정보 및 콜 접수·배차·운행 기록</li>
+      {% endif %}
+      <li><strong>자동 수집 정보</strong>: 서비스 접속 기록(IP 주소, 접속 시각), 로그인 시도 기록(부정 로그인 방지 목적), 쿠키(로그인 세션 유지 목적)</li>
+    </ul>
+
+    <h2>2. 개인정보의 수집·이용 목적</h2>
+    <ul>
+      <li>배달대행 콜 접수, 기사 배차, 픽업·전달 완료 처리 등 서비스 제공 및 운영</li>
+      <li>상점 예치금 정산, 라이더 정산 수익 계산, 일별 매출·건수 요약</li>
+      <li>계정 인증·권한 관리, 로그인 시도 제한 등 서비스 보안 및 부정 이용 방지</li>
+      <li>고객 문의 응대 및 분쟁 처리</li>
+    </ul>
+
+    <h2>3. 개인정보의 보유 및 이용 기간</h2>
+    <p>회사는 개인정보 수집·이용 목적이 달성되거나 이용자가 계정 삭제를 요청하면 해당 정보를 지체 없이 파기합니다. 다만 관련 법령(전자상거래법, 통신비밀보호법 등)에 따라 거래·접속 기록을 보존해야 하는 경우 해당 기간 동안 보관합니다.</p>
+
+    <h2>4. 개인정보의 제3자 제공 및 처리 위탁</h2>
+    <p>회사는 이용자의 개인정보를 제1항의 목적 범위 내에서만 처리하며, 이용자의 사전 동의 없이 제3자에게 제공하지 않습니다. 다만 배달 업무 수행을 위해 <strong>상점·라이더·관리자 간에 콜 처리에 필요한 최소한의 정보</strong>(픽업·도착지 주소, 고객 연락처, 배달료 등)가 서비스 화면을 통해 공유됩니다. 또한 서비스 운영을 위해 클라우드 호스팅(Render) 및 데이터베이스 인프라를 이용할 수 있으며, 해당 인프라 제공사의 기술적 보호조치를 따릅니다.</p>
+
+    <h2>5. 개인정보의 파기 절차 및 방법</h2>
+    <p>파기 사유가 발생한 개인정보는 내부 방침에 따라 지체 없이 파기합니다. 전자적 파일은 복구할 수 없는 방법으로 삭제하고, 종이 문서는 분쇄합니다.</p>
+
+    <h2>6. 이용자의 권리 및 행사 방법</h2>
+    <p>이용자는 언제든지 본인의 개인정보에 대한 열람·정정·삭제·처리 정지를 요구할 수 있으며, 아래 연락처로 요청할 수 있습니다. 회사는 지체 없이 조치합니다.</p>
+
+    <h2>7. 쿠키 및 세션의 사용</h2>
+    <p>서비스는 로그인 상태 유지를 위해 HttpOnly·SameSite 속성이 적용된 세션 쿠키를 사용합니다. 브라우저 설정에서 쿠키를 차단할 수 있으나, 이 경우 로그인이 필요한 기능 이용에 제한이 있을 수 있습니다.</p>
+
+    <h2>8. 개인정보의 안전성 확보 조치</h2>
+    <ul>
+      <li>비밀번호는 scrypt 등 단방향 암호화 해시로 저장하여 원문을 알 수 없게 관리</li>
+      <li>역할 기반 접근 제어(RBAC)로 상점은 자사 주문, 라이더는 본인 배정 콜만 조회·변경</li>
+      <li>HTTPS 전송 구간 암호화, 보안 헤더(CSP, X-Frame-Options 등) 적용</li>
+      <li>로그인 실패 횟수 제한으로 무단 로그인 시도 방지</li>
+    </ul>
+
+    <h2>9. 개인정보 보호책임자 및 연락처</h2>
+    <div class="policy-contact">
+      <div><span>상호</span><strong>{{ business.name }}</strong></div>
+      <div><span>대표자</span><strong>{{ business.ceo }}</strong></div>
+      <div><span>사업자등록번호</span><strong>{{ business.biz_no }}</strong></div>
+      <div><span>주소</span><strong>{{ business.address }}</strong></div>
+      <div><span>연락처</span><strong>{{ business.phone }}</strong></div>
+      <div><span>이메일</span><strong>{{ business.email }}</strong></div>
+    </div>
+
+    <h2>10. 방침의 변경</h2>
+    <p>이 개인정보처리방침은 시행일부터 적용되며, 내용 변경 시 서비스 화면을 통해 공지합니다.</p>
+  </article>
+</main>
+
+<footer class="portal-footer">
+  <div>
+    <strong>{{ business.name }}</strong> · 대표 {{ business.ceo }} · 사업자등록번호 {{ business.biz_no }}<br>
+    {{ business.address }} · {{ business.phone }} · {{ business.email }}
+  </div>
+  <div class="footer-links">
+    <a href="/">포털</a>
+    <a href="/store">상점</a>
+    <a href="/admin">관리자</a>
+    <a href="/rider">라이더</a>
+  </div>
+</footer>
+{% endblock %}
