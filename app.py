@@ -448,7 +448,7 @@ def init_db():
             conn.execute(
                 "INSERT INTO riders(username,password_hash,name,phone,status,fee_rate,active,must_change_password,created_at,"
                 " branch_id,approval_status,rejection_reason,insurance_company,insurance_policy_no,insurance_expiry,insurance_uploaded_at)"
-                " VALUES(?,?,?,?,'offline',20,1,1,?,?,'approved','','한빛손해보험(데모)','DEMO-POLICY-0001','2027-12-31',?)",
+                " VALUES(?,?,?,?,'offline',20,1,1,?,?,'approved','','배달서비스공제조합','DEMO-POLICY-0001','2027-12-31',?)",
                 (r["username"], generate_password_hash(r["password"], method="scrypt"),
                  r["name"], "010-0000-0000", ts, default_branch, ts),
             )

@@ -104,6 +104,7 @@
     S.me = Object.assign({}, S.me || {}, user || {});
     if (!S.me.today) S.me.today = { delivered: 0, gross: 0, commission: 0, insurance_deduction: 0, payout: 0 };
   }
+  function negMoney(n) { return n ? '-' + money(n) : '0원'; }
   function isApproved() { return !!(S.me && S.me.approval_status === 'approved'); }
   function isHourlyActive() { return !!(S.me && S.me.insurance_type === 'hourly' && S.me.hourly_insurance_active); }
   function hourlyFee() { return S.settings ? S.settings.hourly_insurance_fee_per_call : 1000; }
@@ -240,7 +241,7 @@
       (o.request_note ? '<div class="oc-note">요청사항: ' + App.esc(o.request_note) + '</div>' : '') +
       '<div class="oc-breakdown">' +
         '<div><span>배달료</span><strong>' + money(o.delivery_fee) + '</strong></div>' +
-        '<div><span>수수료 ' + (S.me ? S.me.fee_rate : 0) + '%</span><strong>-' + money(o.commission_fee || 0) + '</strong></div>' +
+        '<div><span>수수료 ' + (S.me ? S.me.fee_rate : 0) + '%</span><strong>' + negMoney(o.commission_fee || 0) + '</strong></div>' +
         '<div><span>시간제보험</span><strong>' + (ded ? '-' + money(ded) : '0원') + '</strong></div>' +
         '<div class="is-net"><span>예상 실수령</span><strong>' + money(o.rider_net_payout !== undefined && o.rider_net_payout !== null ? o.rider_net_payout : (o.delivery_fee - (o.commission_fee || 0))) + '</strong></div>' +
       '</div>' +
@@ -275,7 +276,7 @@
       const net = o.rider_net_payout !== null && o.rider_net_payout !== undefined ? o.rider_net_payout : o.rider_payout;
       extra = '<div class="oc-breakdown">' +
         '<div><span>배달료</span><strong>' + money(o.delivery_fee) + '</strong></div>' +
-        '<div><span>수수료</span><strong>-' + money(o.commission_fee || 0) + '</strong></div>' +
+        '<div><span>수수료</span><strong>' + negMoney(o.commission_fee || 0) + '</strong></div>' +
         '<div><span>시간제보험</span><strong>' + (o.insurance_deduction ? '-' + money(o.insurance_deduction) : '0원') + '</strong></div>' +
         '<div class="is-net"><span>실수령</span><strong>' + money(net || 0) + '</strong></div>' +
         '</div>';
@@ -297,7 +298,7 @@
     el('availableCount').textContent = S.available.length + '건';
     setHtml(box, S.available.length
       ? S.available.map(availableCard).join('')
-      : '<div class="empty-card">' + (S.me && S.me.status === 'available' ? '지금은 배차 대기 중인 콜이 없습니다. 새 콜이 들어오면 자동으로 표시됩니다.' : '출근(배차 대기) 상태가 되면 대기 콜이 표시됩니다.') + '</div>');
+      : '<div class="empty-card">' + (S.me && S.me.status === 'available' ? '지금은 배차 대기 중인 콜이 없습니다. 새 콜이 들어오면 자동으로 표시됩니다.' : (S.me && S.me.status === 'busy' ? '진행 중인 콜을 완료하면 새 대기 콜이 표시됩니다.' : '출근(배차 대기) 상태가 되면 대기 콜이 표시됩니다.')) + '</div>');
   }
 
   function renderActive() {
@@ -355,7 +356,7 @@
         '<div class="cell" data-label="날짜">' + App.esc(d.day) + '</div>' +
         '<div class="cell" data-label="완료">' + d.delivered + '건</div>' +
         '<div class="cell" data-label="배달료 합계">' + money(d.gross) + '</div>' +
-        '<div class="cell" data-label="수수료">-' + money(d.commission || 0) + '</div>' +
+        '<div class="cell" data-label="수수료">' + negMoney(d.commission || 0) + '</div>' +
         '<div class="cell" data-label="보험료 차감">' + (d.insurance_deduction ? '-' + money(d.insurance_deduction) : '0원') + '</div>' +
         '<div class="cell" data-label="실수령액"><span class="money money-sky">' + money(d.payout) + '</span></div>' +
         '</div>';
