@@ -142,6 +142,9 @@
     if (S.channelFilter) params.set('channel', S.channelFilter);
     const qs = params.toString();
     const data = await App.api('GET', '/api/store/orders' + (qs ? '?' + qs : ''));
+    const sig = JSON.stringify(data.orders);
+    if (sig === S.ordersSig) return;
+    S.ordersSig = sig;
     S.orders = data.orders;
     renderOrders();
   }

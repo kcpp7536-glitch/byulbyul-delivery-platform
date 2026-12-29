@@ -14,6 +14,12 @@
   };
   const el = (id) => document.getElementById(id);
   const money = (n) => App.won(n);
+  function setHtml(box, html) {
+    if (!box) return;
+    if (box._lastHtml === html) return;
+    box._lastHtml = html;
+    box.innerHTML = html;
+  }
 
   const INSURERS = {
     companies: ['배달서비스공제조합', 'DB손해보험', '현대해상', 'KB손해보험', '삼성화재', '한화손해보험'],
@@ -289,17 +295,17 @@
   function renderAvailable() {
     const box = el('riderAvailableOrders');
     el('availableCount').textContent = S.available.length + '건';
-    box.innerHTML = S.available.length
+    setHtml(box, S.available.length
       ? S.available.map(availableCard).join('')
-      : '<div class="empty-card">' + (S.me && S.me.status === 'available' ? '지금은 배차 대기 중인 콜이 없습니다. 새 콜이 들어오면 자동으로 표시됩니다.' : '출근(배차 대기) 상태가 되면 대기 콜이 표시됩니다.') + '</div>';
+      : '<div class="empty-card">' + (S.me && S.me.status === 'available' ? '지금은 배차 대기 중인 콜이 없습니다. 새 콜이 들어오면 자동으로 표시됩니다.' : '출근(배차 대기) 상태가 되면 대기 콜이 표시됩니다.') + '</div>');
   }
 
   function renderActive() {
     const box = el('riderActiveOrders');
     const active = S.orders.filter((o) => o.status === 'assigned' || o.status === 'picked_up');
-    box.innerHTML = active.length
+    setHtml(box, active.length
       ? active.map(activeCard).join('')
-      : '<div class="empty-card">진행 중인 콜이 없습니다.</div>';
+      : '<div class="empty-card">진행 중인 콜이 없습니다.</div>');
     const badgeCount = active.length > 0 ? active.length : S.available.length;
     const badge = el('bnavBadge');
     badge.hidden = badgeCount === 0;
@@ -311,9 +317,9 @@
     let list = S.orders;
     if (S.historyFilter === 'delivered' || S.historyFilter === 'cancelled') list = list.filter((o) => o.status === S.historyFilter);
     else if (S.historyFilter === 'active') list = list.filter((o) => o.status === 'assigned' || o.status === 'picked_up');
-    box.innerHTML = list.length
+    setHtml(box, list.length
       ? list.map(historyCard).join('')
-      : '<div class="empty-card">표시할 운행 내역이 없습니다.</div>';
+      : '<div class="empty-card">표시할 운행 내역이 없습니다.</div>');
   }
 
   async function loadMe() {

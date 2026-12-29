@@ -103,6 +103,9 @@
     if (S.filters.q) params.set('q', S.filters.q);
     params.set('limit', '200');
     const data = await App.api('GET', '/api/admin/orders?' + params.toString());
+    const sig = JSON.stringify(data.orders);
+    if (sig === S.ordersSig) return;
+    S.ordersSig = sig;
     S.orders = data.orders;
     renderOrders();
   }
