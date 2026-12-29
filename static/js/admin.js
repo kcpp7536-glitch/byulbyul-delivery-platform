@@ -455,7 +455,7 @@
       '<div>배달료: ' + money(order.delivery_fee) + ' · 현재 라이더: ' + App.esc(order.rider_name || '없음') + '</div>';
     App.openModal('assignModal');
     if (!S.riders.length) {
-      try { await loadRiders(); } catch (e) { /* ignore */ }
+      try { await loadRiders(); } catch (e) { App.toast(e.message || '라이더 목록을 불러오지 못했습니다.', 'error'); }
     }
     fillAssignSelect(orderId);
   }
@@ -815,10 +815,6 @@
     el('addRiderBtn').addEventListener('click', openRiderAdd);
     el('riderForm').addEventListener('submit', submitRiderAdd);
     el('riderEditForm').addEventListener('submit', submitRiderEdit);
-    el('ridersTable').addEventListener('click', function (e) {
-      const edit = e.target.closest('[data-edit-rider]');
-      if (edit) openRiderEdit(edit.dataset.editRider);
-    });
 
     // branches
     if (el('addBranchBtn')) el('addBranchBtn').addEventListener('click', function () { openBranchModal(null); });
