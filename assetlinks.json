@@ -1,0 +1,38 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.byulbyul.store",
+      "sha256_cert_fingerprints": [
+        "9D:22:6C:BA:47:02:F2:63:61:BA:EE:8B:61:DB:54:61:4B:25:34:95:AC:CD:48:3E:12:83:99:BE:45:27:46:49"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.byulbyul.admin",
+      "sha256_cert_fingerprints": [
+        "7B:70:56:2C:82:BB:50:5C:C4:37:D3:07:EF:AB:7C:D2:61:B9:8C:A1:1E:FC:C7:3C:54:75:10:BE:75:85:15:99"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.byulbyul.rider",
+      "sha256_cert_fingerprints": [
+        "3C:04:ED:83:2B:D5:34:B1:9A:95:0D:5B:BE:8D:15:62:5D:6C:92:27:BA:32:4B:68:4A:49:84:D3:A8:CD:0F:1C"
+      ]
+    }
+  }
+]

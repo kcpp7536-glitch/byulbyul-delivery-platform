@@ -209,7 +209,8 @@ company_fee        = commission_fee + insurance_deduction    # 회사 수취 합
 - 아이콘: `static/icons/{store,admin,rider}-{192,512}.png` (브랜드 로고 기반, 다크 + 골드/민트/스카이 포인트)
 - 서비스워커: 앱 셸·정적 자산 캐시(오프라인 시 셸 표시), `/api/*`는 항상 네트워크
 - 개인정보처리방침에 상호 `별별딜리버리`, 사업자등록번호 `120-26-01787`, 대표자 `전현철`, 연락처 `kcpp7536@gmail.com` / `010-7536-5943`, 주소 `서울특별시 서대문구 북아현로 87, 301호` 기재
-- 다음 단계에서 PWABuilder로 3개 앱의 안드로이드 `.aab` 패키징 가능 (`https://byulbyul-delivery.onrender.com/{store,admin,rider}`)
+- Google Play용 서명된 `.aab` 3종(PWABuilder 생성): 상점 `kr.byulbyul.store`, 관리자 `kr.byulbyul.admin`, 라이더 `kr.byulbyul.rider`
+- `GET /.well-known/assetlinks.json` — 세 패키지의 업로드 키 인증서 SHA-256 지문을 담은 Digital Asset Links 파일(`application/json`, `Cache-Control: no-cache`). Play App Signing 도입 후에는 Play Console의 앱 서명 키 지문도 함께 추가해야 합니다.
 
 ---
 

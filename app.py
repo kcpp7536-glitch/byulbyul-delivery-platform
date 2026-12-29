@@ -1041,6 +1041,14 @@ def service_worker(role):
     return resp
 
 
+@app.route("/.well-known/assetlinks.json")
+def well_known_assetlinks():
+    """Google Digital Asset Links: TWA(상점·관리자·라이더 앱) 도메인 검증 파일."""
+    resp = send_from_directory(BASE_DIR, "assetlinks.json", mimetype="application/json")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 # ---------------------------------------------------------------------------
 # Auth API
 # ---------------------------------------------------------------------------
